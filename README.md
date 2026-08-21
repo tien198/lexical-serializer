@@ -1,5 +1,22 @@
 # React + TypeScript + Vite
 
+## Cloudflare Workers deployment
+
+This SPA is deployed with [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). The Wrangler configuration serves the Vite `dist` directory and falls back to `index.html` for client-side routes.
+
+```bash
+# Build and preview with the local Workers runtime
+pnpm run preview:worker
+
+# Sign in once, if needed
+pnpm exec wrangler login
+
+# Build and deploy
+pnpm run deploy
+```
+
+The deployed Worker name is `lexical-serializer`. Change `name` in `wrangler.jsonc` before the first deployment if you want a different `workers.dev` hostname.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
