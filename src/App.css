@@ -77,6 +77,71 @@ button {
   background: oklch(0.985 0 0 / 0.82);
 }
 
+.link-form {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border-bottom: 1px solid var(--border);
+  background: oklch(0.985 0 0 / 0.82);
+  flex-wrap: wrap;
+}
+
+.link-form-label {
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.link-form-input {
+  min-width: min(18rem, 100%);
+  min-height: 2.25rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--foreground);
+  background: var(--card);
+  flex: 1;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.link-form-input:focus-visible,
+.link-form-submit:focus-visible,
+.link-form-cancel:focus-visible {
+  outline: 3px solid oklch(0.708 0 0 / 0.3);
+  outline-offset: 1px;
+}
+
+.link-form-submit,
+.link-form-cancel {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.link-form-submit {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.link-form-cancel {
+  color: var(--foreground);
+  background: var(--card);
+}
+
+.link-form-error {
+  width: 100%;
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.75rem;
+}
+
 .format-button {
   display: inline-flex;
   align-items: center;

@@ -205,12 +205,18 @@ function SnapshotDialog({
               </Dialog.Close>
             </header>
 
-            <pre className="ast-dialog-code" tabIndex={0}>
+            <pre
+              aria-label={`${title} generated content`}
+              aria-live="polite"
+              className="ast-dialog-code"
+              role="region"
+              tabIndex={0}
+            >
               <code className="break-all whitespace-pre-wrap">{content}</code>
             </pre>
 
             <footer className="ast-dialog-actions">
-              <span aria-live="polite" className="ast-dialog-copy-status">
+              <span className="ast-dialog-copy-status" role="status">
                 {copyStatus === "copied"
                   ? "Copied to clipboard"
                   : copyStatus === "error"
@@ -218,6 +224,7 @@ function SnapshotDialog({
                     : ""}
               </span>
               <button
+                aria-label={`Copy ${title}`}
                 className="ast-dialog-copy"
                 onClick={handleCopy}
                 type="button"

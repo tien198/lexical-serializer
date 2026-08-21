@@ -29,15 +29,26 @@ const editorConfig = {
 
 export function RichTextEditor() {
   return (
-    <section className="editor-card" aria-label="Rich text editor">
+    <section
+      className="editor-card"
+      aria-describedby="rich-text-agent-instructions"
+      aria-label="Rich text editor"
+    >
+      <p className="sr-only" id="rich-text-agent-instructions">
+        Enter content in the editor, select text, and use the Bold, Italic, or
+        Add link toolbar buttons. Use Generate Markup to produce and copy the
+        Paraglide message.
+      </p>
       <LexicalComposer initialConfig={editorConfig}>
         <ToolbarPlugin />
         <div className="editor-surface">
           <RichTextPlugin
             contentEditable={
               <ContentEditable
+                aria-multiline="true"
                 aria-label="Rich text content"
                 className="editor-input"
+                role="textbox"
               />
             }
             placeholder={
