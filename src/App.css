@@ -205,9 +205,15 @@ button {
   background: var(--primary);
 }
 
+.ast-dialog-triggers {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
 .ast-dialog-trigger {
   min-height: 1.9rem;
-  margin-left: auto;
   padding: 0.35rem 0.65rem;
   border: 1px solid oklch(0.508 0.118 165.612 / 0.24);
   border-radius: 0.45rem;
@@ -430,6 +436,19 @@ button {
 
   .format-button {
     padding-right: 0.45rem;
+  }
+
+  .editor-footer {
+    flex-wrap: wrap;
+  }
+
+  .ast-dialog-triggers {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .ast-dialog-trigger {
+    flex: 1;
   }
 
   .keyboard-hint {

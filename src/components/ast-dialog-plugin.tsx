@@ -6,6 +6,8 @@ import {
   useState,
 } from "react";
 
+import { convertLexicalAstToParaglideMessage } from "../lib/lexical-to-paraglide";
+
 type DialogPosition = {
   x: number;
   y: number;
@@ -30,10 +32,23 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-export function AstDialogPlugin() {
-  const [editor] = useLexicalComposerContext();
+type SnapshotDialogProps = {
+  description: string;
+  eyebrow: string;
+  getContent: () => string;
+  title: string;
+  triggerLabel: string;
+};
+
+function SnapshotDialog({
+  description,
+  eyebrow,
+  getContent,
+  title,
+  triggerLabel,
+}: SnapshotDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [serializedAst, setSerializedAst] = useState("");
+  const [content, setContent] = useState("");
   const popupRef = useRef<HTMLDivElement>(null);
   const positionRef = useRef<DialogPosition>(INITIAL_POSITION);
   const dragSessionRef = useRef<DragSession>(null);
@@ -46,8 +61,7 @@ export function AstDialogPlugin() {
 
   const handleOpenChange = (open: boolean) => {
     if (open) {
-      const editorState = editor.getEditorState();
-      setSerializedAst(JSON.stringify(editorState.toJSON(), null, 2));
+      setContent(getContent());
       moveDialog(INITIAL_POSITION.x, INITIAL_POSITION.y);
     } else {
       dragSessionRef.current = null;
@@ -134,9 +148,7 @@ export function AstDialogPlugin() {
       open={isOpen}
       onOpenChange={handleOpenChange}
     >
-      <Dialog.Trigger className="ast-dialog-trigger">
-        Generate AST
-      </Dialog.Trigger>
+      <Dialog.Trigger className="ast-dialog-trigger">{triggerLabel}</Dialog.Trigger>
 
       <Dialog.Portal>
         <Dialog.Viewport className="ast-dialog-viewport">
@@ -151,13 +163,11 @@ export function AstDialogPlugin() {
             >
               <div>
                 <p className="ast-dialog-eyebrow">
-                  Editor state snapshot · drag to move
+                  {eyebrow} · drag to move
                 </p>
-                <Dialog.Title className="ast-dialog-title">
-                  Lexical AST
-                </Dialog.Title>
+                <Dialog.Title className="ast-dialog-title">{title}</Dialog.Title>
                 <Dialog.Description className="ast-dialog-description">
-                  Generated from the editor content when this dialog opened.
+                  {description}
                 </Dialog.Description>
               </div>
               <Dialog.Close
@@ -169,7 +179,7 @@ export function AstDialogPlugin() {
             </header>
 
             <pre className="ast-dialog-code" tabIndex={0}>
-              <code>{serializedAst}</code>
+              <code>{content}</code>
             </pre>
 
             <footer className="ast-dialog-actions">
@@ -179,5 +189,33 @@ export function AstDialogPlugin() {
         </Dialog.Viewport>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+export function AstDialogPlugin() {
+  const [editor] = useLexicalComposerContext();
+
+  const getSerializedAst = () =>
+    JSON.stringify(editor.getEditorState().toJSON(), null, 2);
+  const getParaglideMessage = () =>
+    convertLexicalAstToParaglideMessage(editor.getEditorState().toJSON());
+
+  return (
+    <div className="ast-dialog-triggers">
+      <SnapshotDialog
+        description="Generated from the editor content when this dialog opened."
+        eyebrow="Editor state snapshot"
+        getContent={getSerializedAst}
+        title="Lexical AST"
+        triggerLabel="Generate AST"
+      />
+      <SnapshotDialog
+        description="Paraglide message syntax generated from the current Lexical AST."
+        eyebrow="Rich-text message"
+        getContent={getParaglideMessage}
+        title="Paraglide Markup"
+        triggerLabel="Generate Markup"
+      />
+    </div>
   );
 }
