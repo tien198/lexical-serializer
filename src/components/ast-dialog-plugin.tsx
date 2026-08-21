@@ -40,6 +40,8 @@ type SnapshotDialogProps = {
   triggerLabel: string;
 };
 
+type CopyStatus = "idle" | "copied" | "error";
+
 function SnapshotDialog({
   description,
   eyebrow,
@@ -49,6 +51,7 @@ function SnapshotDialog({
 }: SnapshotDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [content, setContent] = useState("");
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const popupRef = useRef<HTMLDivElement>(null);
   const positionRef = useRef<DialogPosition>(INITIAL_POSITION);
   const dragSessionRef = useRef<DragSession>(null);
@@ -60,14 +63,30 @@ function SnapshotDialog({
   };
 
   const handleOpenChange = (open: boolean) => {
-    if (open) {
-      setContent(getContent());
-      moveDialog(INITIAL_POSITION.x, INITIAL_POSITION.y);
-    } else {
+    if (!open) {
       dragSessionRef.current = null;
     }
 
     setIsOpen(open);
+  };
+
+  const handleGenerate = () => {
+    setContent(getContent());
+    setCopyStatus("idle");
+
+    if (!isOpen) {
+      moveDialog(INITIAL_POSITION.x, INITIAL_POSITION.y);
+      setIsOpen(true);
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("error");
+    }
   };
 
   const handleDragStart = (event: ReactPointerEvent<HTMLElement>) => {
@@ -148,7 +167,15 @@ function SnapshotDialog({
       open={isOpen}
       onOpenChange={handleOpenChange}
     >
-      <Dialog.Trigger className="ast-dialog-trigger">{triggerLabel}</Dialog.Trigger>
+      <button
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+        className="ast-dialog-trigger"
+        onClick={handleGenerate}
+        type="button"
+      >
+        {triggerLabel}
+      </button>
 
       <Dialog.Portal>
         <Dialog.Viewport className="ast-dialog-viewport">
@@ -183,6 +210,20 @@ function SnapshotDialog({
             </pre>
 
             <footer className="ast-dialog-actions">
+              <span aria-live="polite" className="ast-dialog-copy-status">
+                {copyStatus === "copied"
+                  ? "Copied to clipboard"
+                  : copyStatus === "error"
+                    ? "Could not access clipboard"
+                    : ""}
+              </span>
+              <button
+                className="ast-dialog-copy"
+                onClick={handleCopy}
+                type="button"
+              >
+                {copyStatus === "copied" ? "Copied" : "Copy"}
+              </button>
               <Dialog.Close className="ast-dialog-close">Close</Dialog.Close>
             </footer>
           </Dialog.Popup>

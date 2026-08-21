@@ -24,7 +24,7 @@ button {
 .editor-intro,
 .editor-card,
 .keyboard-hint {
-  width: min(100%, 46rem);
+  width: min(100%, 1420px);
   margin-inline: auto;
 }
 
@@ -50,7 +50,7 @@ button {
   line-height: 0.98;
 }
 
-.editor-intro > p:last-child {
+.editor-intro>p:last-child {
   max-width: 33rem;
   margin: 1.25rem 0 0;
   color: var(--muted-foreground);
@@ -241,6 +241,7 @@ button {
 
 .ast-dialog-trigger:focus-visible,
 .ast-dialog-icon-close:focus-visible,
+.ast-dialog-copy:focus-visible,
 .ast-dialog-close:focus-visible {
   outline: 3px solid oklch(0.708 0 0 / 0.35);
   outline-offset: 2px;
@@ -252,7 +253,7 @@ button {
   inset: 0;
   display: grid;
   box-sizing: border-box;
-  place-items: center;
+  place-items: center end;
   padding: 1rem;
   pointer-events: none;
 }
@@ -286,12 +287,9 @@ button {
 .ast-dialog-popup[data-starting-style],
 .ast-dialog-popup[data-ending-style] {
   opacity: 0;
-  transform: translate3d(
-      var(--ast-dialog-x),
+  transform: translate3d(var(--ast-dialog-x),
       calc(var(--ast-dialog-y) + 0.5rem),
-      0
-    )
-    scale(0.98);
+      0) scale(0.98);
 }
 
 .ast-dialog-header {
@@ -377,10 +375,19 @@ button {
 
 .ast-dialog-actions {
   display: flex;
+  align-items: center;
+  gap: 0.55rem;
   justify-content: flex-end;
   padding: 0 1.25rem 1.25rem;
 }
 
+.ast-dialog-copy-status {
+  margin-right: auto;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.ast-dialog-copy,
 .ast-dialog-close {
   min-height: 2.25rem;
   padding: 0.45rem 0.9rem;
@@ -391,6 +398,16 @@ button {
   font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
+}
+
+.ast-dialog-copy {
+  border-color: var(--border);
+  color: var(--foreground);
+  background: var(--card);
+}
+
+.ast-dialog-copy:hover {
+  background: var(--muted);
 }
 
 .ast-dialog-close:hover {
@@ -423,7 +440,7 @@ button {
     padding-top: 2.5rem;
   }
 
-  .format-button > span:last-child {
+  .format-button>span:last-child {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -457,6 +474,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .format-button,
   .ast-dialog-trigger,
   .ast-dialog-popup {
