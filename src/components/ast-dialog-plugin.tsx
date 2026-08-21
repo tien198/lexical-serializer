@@ -206,7 +206,7 @@ function SnapshotDialog({
             </header>
 
             <pre className="ast-dialog-code" tabIndex={0}>
-              <code>{content}</code>
+              <code className="break-all whitespace-pre-wrap">{content}</code>
             </pre>
 
             <footer className="ast-dialog-actions">
