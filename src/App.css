@@ -117,6 +117,11 @@ button {
   background: oklch(0.95 0.04 166 / 0.72);
 }
 
+.format-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .format-button-icon {
   display: grid;
   width: 1.45rem;
@@ -169,6 +174,13 @@ button {
 
 .editor-text-italic {
   font-style: italic;
+}
+
+.editor-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.15em;
 }
 
 .editor-placeholder {

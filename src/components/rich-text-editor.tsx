@@ -3,14 +3,19 @@ import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
+import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
+import { LinkNode } from "@lexical/link";
 
+import { validateLinkUrl } from "../lib/link";
 import { AstDialogPlugin } from "./ast-dialog-plugin";
 import { ToolbarPlugin } from "./toolbar-plugin";
 
 const editorConfig = {
   namespace: "BoldItalicEditor",
+  nodes: [LinkNode],
   theme: {
+    link: "editor-link",
     paragraph: "editor-paragraph",
     text: {
       bold: "editor-text-bold",
@@ -43,13 +48,14 @@ export function RichTextEditor() {
             ErrorBoundary={LexicalErrorBoundary}
           />
         </div>
+        <LinkPlugin validateUrl={validateLinkUrl} />
         <HistoryPlugin />
         <AutoFocusPlugin />
 
         <footer className="editor-footer">
           <span>Rich text</span>
           <span aria-hidden="true" className="status-dot" />
-          <span>Bold &amp; italic</span>
+          <span>Bold, italic &amp; links</span>
           <AstDialogPlugin />
         </footer>
       </LexicalComposer>

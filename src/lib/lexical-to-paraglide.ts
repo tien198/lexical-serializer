@@ -14,15 +14,32 @@ type SerializedText = SerializedLexicalNode & {
   text: string;
 };
 
+type SerializedLink = SerializedNodeWithChildren & {
+  rel?: null | string;
+  target?: null | string;
+  title?: null | string;
+  url: string;
+};
+
+type Markup = {
+  close: string;
+  key: string;
+  open: string;
+};
+
 const FORMAT_MARKUP = [
-  { flag: IS_BOLD, tag: "strong" },
-  { flag: IS_ITALIC, tag: "em" },
+  {
+    flag: IS_BOLD,
+    markup: { close: "{/strong}", key: "strong", open: "{#strong}" },
+  },
+  {
+    flag: IS_ITALIC,
+    markup: { close: "{/em}", key: "em", open: "{#em}" },
+  },
 ] as const;
 
-type MarkupTag = (typeof FORMAT_MARKUP)[number]["tag"];
-
 type InlineToken = {
-  markupTags: readonly MarkupTag[] | null;
+  markups: readonly Markup[];
   text: string;
 };
 
@@ -45,6 +62,15 @@ function isSerializedText(node: SerializedLexicalNode): node is SerializedText {
   );
 }
 
+function isSerializedLink(node: SerializedLexicalNode): node is SerializedLink {
+  return (
+    node.type === "link" &&
+    hasChildren(node) &&
+    "url" in node &&
+    typeof (node as { url?: unknown }).url === "string"
+  );
+}
+
 function escapeMessageText(text: string) {
   return text
     .replaceAll("\\", "\\\\")
@@ -52,74 +78,106 @@ function escapeMessageText(text: string) {
     .replaceAll("}", "\\}");
 }
 
+function escapeMarkupLiteral(value: string) {
+  return value.replaceAll("\\", "\\\\").replaceAll("|", "\\|");
+}
+
+function createLinkMarkup(node: SerializedLink): Markup {
+  const options = [
+    ["href", node.url],
+    ["target", node.target],
+    ["rel", node.rel],
+    ["title", node.title],
+  ]
+    .filter((option): option is [string, string] => typeof option[1] === "string")
+    .map(([name, value]) => `${name}=|${escapeMarkupLiteral(value)}|`)
+    .join(" ");
+  const open = `{#link ${options}}`;
+
+  return { close: "{/link}", key: open, open };
+}
+
 function collectInlineTokens(
   node: SerializedLexicalNode,
   tokens: InlineToken[],
+  ancestorMarkups: readonly Markup[] = [],
 ) {
+  if (isSerializedLink(node)) {
+    const linkMarkup = createLinkMarkup(node);
+    node.children.forEach((child) =>
+      collectInlineTokens(child, tokens, [...ancestorMarkups, linkMarkup]),
+    );
+    return;
+  }
+
   if (isSerializedText(node)) {
     tokens.push({
-      markupTags: FORMAT_MARKUP.filter(
-        ({ flag }) => (node.format & flag) !== 0,
-      ).map(({ tag }) => tag),
+      markups: [
+        ...ancestorMarkups,
+        ...FORMAT_MARKUP.filter(
+          ({ flag }) => (node.format & flag) !== 0,
+        ).map(({ markup }) => markup),
+      ],
       text: escapeMessageText(node.text),
     });
     return;
   }
 
   if (node.type === "linebreak") {
-    tokens.push({ markupTags: null, text: "{#br/}" });
+    tokens.push({ markups: ancestorMarkups, text: "{#br/}" });
     return;
   }
 
   if (node.type === "tab") {
-    tokens.push({ markupTags: null, text: "\t" });
+    tokens.push({ markups: ancestorMarkups, text: "\t" });
     return;
   }
 
   if (hasChildren(node)) {
-    node.children.forEach((child) => collectInlineTokens(child, tokens));
+    node.children.forEach((child) =>
+      collectInlineTokens(child, tokens, ancestorMarkups),
+    );
   }
 }
 
 function convertNode(node: SerializedLexicalNode) {
   const tokens: InlineToken[] = [];
-  const activeTags: MarkupTag[] = [];
+  const activeMarkups: Markup[] = [];
   let message = "";
 
   collectInlineTokens(node, tokens);
 
   for (const token of tokens) {
-    if (token.markupTags !== null) {
-      let commonTagCount = 0;
+    let commonMarkupCount = 0;
 
-      while (
-        activeTags[commonTagCount] === token.markupTags[commonTagCount] &&
-        commonTagCount < activeTags.length
-      ) {
-        commonTagCount += 1;
-      }
+    while (
+      activeMarkups[commonMarkupCount]?.key ===
+      token.markups[commonMarkupCount]?.key &&
+      commonMarkupCount < activeMarkups.length
+    ) {
+      commonMarkupCount += 1;
+    }
 
-      for (
-        let index = activeTags.length - 1;
-        index >= commonTagCount;
-        index -= 1
-      ) {
-        message += `{/${activeTags[index]}}`;
-      }
+    for (
+      let index = activeMarkups.length - 1;
+      index >= commonMarkupCount;
+      index -= 1
+    ) {
+      message += activeMarkups[index].close;
+    }
 
-      activeTags.length = commonTagCount;
+    activeMarkups.length = commonMarkupCount;
 
-      for (const tag of token.markupTags.slice(commonTagCount)) {
-        message += `{#${tag}}`;
-        activeTags.push(tag);
-      }
+    for (const markup of token.markups.slice(commonMarkupCount)) {
+      message += markup.open;
+      activeMarkups.push(markup);
     }
 
     message += token.text;
   }
 
-  for (const tag of activeTags.toReversed()) {
-    message += `{/${tag}}`;
+  for (const markup of activeMarkups.toReversed()) {
+    message += markup.close;
   }
 
   return message;
